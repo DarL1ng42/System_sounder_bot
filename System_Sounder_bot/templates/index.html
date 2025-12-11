@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Заявка на курс</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .message { margin-top: 15px; padding: 10px; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>🎓 Оставить заявку</h1>
+    <form id="applicationForm">
+        <div class="form-group">
+            <label for="fio">ФИО *</label>
+            <input type="text" id="fio" name="fio" required>
+        </div>
+        <div class="form-group">
+            <label for="phone">Телефон *</label>
+            <input type="tel" id="phone" name="phone" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label for="course">Курс *</label>
+            <select id="course" name="course" required>
+                <option value="">Выберите...</option>
+                <option value="Python-разработка">Python-разработка</option>
+                <option value="Веб-дизайн">Веб-дизайн</option>
+                <option value="Аналитика данных">Аналитика данных</option>
+                <option value="Тестирование ПО">Тестирование ПО</option>
+            </select>
+        </div>
+        <button type="submit">Отправить заявку</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('applicationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = '';
+            resultDiv.textContent = 'Отправка...';
+
+            try {
+                const response = await fetch('/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const res = await response.json();
+                if (response.ok) {
+                    resultDiv.className = 'message success';
+                    resultDiv.textContent = '✅ ' + res.message;
+                    form.reset();
+                } else {
+                    resultDiv.className = 'message error';
+                    resultDiv.textContent = '❌ ' + (res.error || 'Ошибка');
+                }
+            } catch (err) {
+                resultDiv.className = 'message error';
+                resultDiv.textContent = '❌ Ошибка сети: ' + err.message;
+            }
+        });
+    </script>
+</body>
+</html>
